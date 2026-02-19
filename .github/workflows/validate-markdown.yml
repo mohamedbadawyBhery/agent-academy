@@ -72,3 +72,54 @@ jobs:
       if: steps.spell-check.outcome == 'failure'
       run: |
         echo "::warning::Spelling issues found. Please review the spell check results above and consider fixing typos or adding legitimate words to cspell.json."
+
+  validate-json:
+    name: Validate JSON files
+    runs-on: ubuntu-latest
+    # Validates JSON syntax in all JSON files
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Validate JSON files
+      run: |
+        chmod +x ./scripts/validate-json.sh
+        ./scripts/validate-json.sh
+
+  validate-yaml:
+    name: Validate YAML files
+    runs-on: ubuntu-latest
+    # Validates YAML syntax in workflow and config files
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+
+    - name: Install PyYAML
+      run: pip install pyyaml
+
+    - name: Validate YAML files
+      run: |
+        chmod +x ./scripts/validate-yaml.sh
+        ./scripts/validate-yaml.sh
+
+  validate-image-refs:
+    name: Validate image references
+    runs-on: ubuntu-latest
+    # Checks that images referenced in markdown files exist
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Validate image references
+      continue-on-error: true
+      id: image-check
+      run: |
+        chmod +x ./scripts/validate-image-refs.sh
+        ./scripts/validate-image-refs.sh
+
+    - name: Report image reference results
+      if: steps.image-check.outcome == 'failure'
+      run: |
+        echo "::warning::Some image references in markdown files point to non-existent files. Please review the results above."
